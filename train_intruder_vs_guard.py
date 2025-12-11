@@ -1,5 +1,5 @@
 """
-Script de entrenamiento A: INTRUSO v2 vs GUARDIA v1 (Congelado).
+Script de entrenamiento A: INTRUSO v3 vs GUARDIA v2 (Congelado).
 Entrena al Intruso para superar al Guardia entrenado (Fase 3 Definitiva).
 Usa CPU para máxima compatibilidad y paralelismo.
 """
@@ -10,10 +10,11 @@ from guard_env import GuardIntruderEnv
 from wrappers import VersusGuardWrapper
 
 # Rutas
-guard_model_path = "models/guard/guard_v1.zip"
-intruder_v1_path = "models/intruder/intruder_v1.zip"
-save_path = "models/intruder/intruder_v2"
-log_dir = "logs/intruder_v2"
+# Rutas
+guard_model_path = "models/guard/guard_v2.zip"
+intruder_load_path = "models/intruder/intruder_v2.zip"
+save_path = "models/intruder/intruder_v3"
+log_dir = "logs/intruder_v3"
 
 os.makedirs("models/intruder", exist_ok=True)
 os.makedirs(log_dir, exist_ok=True)
@@ -29,14 +30,14 @@ def train():
     env = VersusGuardWrapper(env, guard_model_path)
     
     print("="*50)
-    print("INICIANDO ENTRENAMIENTO: INTRUSO v2 vs GUARDIA v1")
+    print("INICIANDO ENTRENAMIENTO: INTRUSO v3 vs GUARDIA v2")
     
     # Cargar el modelo del Intruso para "Transfer Learning"
-    if os.path.exists(intruder_v1_path):
-        print(f"Cargando Intruso v1 de {intruder_v1_path}...")
-        model = PPO.load(intruder_v1_path, env=env, device="cpu", tensorboard_log=log_dir)
+    if os.path.exists(intruder_load_path):
+        print(f"Cargando Intruso anterior de {intruder_load_path}...")
+        model = PPO.load(intruder_load_path, env=env, device="cpu", tensorboard_log=log_dir)
     else:
-        print("Model Intruder v1 no encontrado. Iniciando desde cero.")
+        print("Model Intruder anterior no encontrado. Iniciando desde cero.")
         # High Entropy Configuration for Exploration
         model = PPO(
             "MultiInputPolicy", 
@@ -67,7 +68,7 @@ def train():
     
     # Save Model
     model.save(save_path)
-    print(f"Modelo Intruso v2 guardado en: {save_path}.zip")
+    print(f"Modelo Intruso v3 guardado en: {save_path}.zip")
     
     env.close()
 

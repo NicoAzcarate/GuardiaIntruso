@@ -52,11 +52,11 @@ def watch():
             
             # Predict Actions
             # Intruder
-            intruder_action, _ = intruder_model.predict(obs["intruder"], deterministic=True)
+            intruder_action, _ = intruder_model.predict(obs["intruder"], deterministic=False)
             intruder_action = int(intruder_action)
             
             # Guard
-            guard_action, _ = guard_model.predict(obs["guard"], deterministic=True)
+            guard_action, _ = guard_model.predict(obs["guard"], deterministic=False)
             guard_action = int(guard_action)
             
             # Step

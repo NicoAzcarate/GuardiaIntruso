@@ -61,7 +61,7 @@ class GameVisualizer:
         # Title Info
         g_roi = self.total_rewards['guard']
         g_state = self.env.guard_state.upper()
-        g_vel = self.env.GUARD_VELOCITY[self.env.guard_state]
+        g_vel = self.env.GUARD_VELOCITIES.get(self.env.guard_state, 0)
         g_orient = self.env.guard_orientation
         self.ax_guard.set_title(f"GUARDIA (O:{g_orient})\nState: {g_state} (Vel {g_vel})\nReward: {g_roi:.2f}")
         self.ax_guard.grid(True, alpha=0.3)

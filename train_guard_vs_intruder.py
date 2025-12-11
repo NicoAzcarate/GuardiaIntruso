@@ -1,5 +1,5 @@
 """
-Script de entrenamiento B: GUARDIA v2 vs INTRUSO v1 (Congelado).
+Script de entrenamiento B: GUARDIA v3 vs INTRUSO v2 (Congelado).
 Entrena al Guardia para capturar al Intruso entrenado (Fase 3 Definitiva).
 Usa CPU.
 """
@@ -10,10 +10,11 @@ from guard_env import GuardIntruderEnv
 from wrappers import VersusIntruderWrapper
 
 # Rutas
-intruder_model_path = "models/intruder/intruder_v1.zip"
-guard_v1_path = "models/guard/guard_v1.zip"
-save_path = "models/guard/guard_v2"
-log_dir = "logs/guard_v2"
+# Rutas
+intruder_model_path = "models/intruder/intruder_v2.zip"
+guard_load_path = "models/guard/guard_v2.zip"
+save_path = "models/guard/guard_v3"
+log_dir = "logs/guard_v3"
 
 os.makedirs("models/guard", exist_ok=True)
 os.makedirs(log_dir, exist_ok=True)
@@ -29,14 +30,14 @@ def train():
     env = VersusIntruderWrapper(env, intruder_model_path)
     
     print("="*50)
-    print("INICIANDO ENTRENAMIENTO: GUARDIA v2 vs INTRUSO v1")
+    print("INICIANDO ENTRENAMIENTO: GUARDIA v3 vs INTRUSO v2")
     
     # Cargar el modelo del Guardia para "Transfer Learning"
-    if os.path.exists(guard_v1_path):
-        print(f"Cargando Guardia v1 de {guard_v1_path}...")
-        model = PPO.load(guard_v1_path, env=env, device="cpu", tensorboard_log=log_dir)
+    if os.path.exists(guard_load_path):
+        print(f"Cargando Guardia anterior de {guard_load_path}...")
+        model = PPO.load(guard_load_path, env=env, device="cpu", tensorboard_log=log_dir)
     else:
-        print("Model Guard v1 no encontrado. Iniciando desde cero.")
+        print("Model Guard anterior no encontrado. Iniciando desde cero.")
         # High Entropy Configuration for Exploration
         model = PPO(
             "MultiInputPolicy", 
@@ -67,7 +68,7 @@ def train():
     
     # Save Model
     model.save(save_path)
-    print(f"Modelo Guardia v2 guardado en: {save_path}.zip")
+    print(f"Modelo Guardia v3 guardado en: {save_path}.zip")
     
     env.close()
 

@@ -2,83 +2,6 @@ import gymnasium as gym
 from gymnasium import spaces
 import random
 import numpy as np
-
-class IntruderTrainingWrapper(gym.Wrapper):
-    """
-    Wrapper para entrenar al Intruso como Single-Agent.
-    Simula al Guardia con acciones aleatorias.
-    Expone solo el espacio de observación y acción del Intruso.
-    """
-    def __init__(self, env):
-        super(IntruderTrainingWrapper, self).__init__(env)
-        
-        # Expose only Intruder's action space (Discrete(7))
-        # The base env has Tuple((Discrete(7), Discrete(7)))
-        self.action_space = self.env.action_space[0] 
-        
-        # Expose only Intruder's observation space
-        self.observation_space = self.env.observation_space["intruder"]
-        
-    def reset(self, seed=None, options=None):
-        obs, info = self.env.reset(seed=seed, options=options)
-        return obs["intruder"], info
-
-    def step(self, action):
-        # Action is for intruder (0-6)
-        intruder_action = action
-        
-        # Generate random action for guard (0-6)
-        guard_action = random.randint(0, 6)
-        
-        # Execute joint step
-        obs, rewards, terminated, truncated, info = self.env.step((intruder_action, guard_action))
-        
-        # Return only intruder data
-        return (
-            obs["intruder"],
-            rewards["intruder"],
-            terminated,
-            truncated,
-            info
-        )
-class GuardTrainingWrapper(gym.Wrapper):
-    """
-    Wrapper para entrenar al Guardia como Single-Agent.
-    Simula al Intruso con acciones aleatorias.
-    Expone solo el espacio de observación y acción del Guardia.
-    """
-    def __init__(self, env):
-        super(GuardTrainingWrapper, self).__init__(env)
-        
-        # Expose only Guard's action space (Discrete(7))
-        self.action_space = self.env.action_space[1] 
-        
-        # Expose only Guard's observation space
-        self.observation_space = self.env.observation_space["guard"]
-        
-    def reset(self, seed=None, options=None):
-        obs, info = self.env.reset(seed=seed, options=options)
-        return obs["guard"], info
-
-    def step(self, action):
-        # Action is for guard (0-6)
-        guard_action = action
-        
-        # Generate random action for intruder (0-6)
-        intruder_action = random.randint(0, 6)
-        
-        # Execute joint step
-        obs, rewards, terminated, truncated, info = self.env.step((intruder_action, guard_action))
-        
-        # Return only guard data
-        return (
-            obs["guard"],
-            rewards["guard"],
-            terminated,
-            truncated,
-            info
-        )
-
 from stable_baselines3 import PPO
 
 
@@ -120,6 +43,8 @@ class VersusGuardWrapper(gym.Wrapper):
             truncated,
             info
         )
+
+
 
 class VersusIntruderWrapper(gym.Wrapper):
     """
@@ -168,3 +93,5 @@ class VersusIntruderWrapper(gym.Wrapper):
             truncated,
             info
         )
+
+
